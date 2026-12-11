@@ -1,0 +1,173 @@
+{
+  "_doc": [
+    "Class definitions for process_mapillary.py. Each coarse class is a list of regexes matched against the FULL MTSD label (e.g. 'regulatory--stop--g1'); the first class with a matching pattern wins, unmatched labels are dropped.",
+    "The 21 original classes keep their names. Changes vs the legacy mapping: speed_limit = regulatory maximum-speed-limit only (complementary advisory plates -> advisory_speed, end-of-limit -> end_of_speed_limit, minimum/truck speed dropped); turn_left/right = regulatory arrows only (warning--turn-* sharp-bend signs -> curve, complementary arrow plates dropped); curve also gets the double-curve signs that the legacy name match missed.",
+    "speed_limit excludes MTSD design g6 ('MINIMUM 40' and route-shield-like '50' panels \u2014 not maximum limits).",
+    "'fine' splits speed_limit by sign DESIGN and printed value. MTSD has no country/GPS field; the design comes from the label's --gN suffix: g1 = round red-ring sign, g2/g3 = rectangular 'SPEED LIMIT'/'MAXIMUM' sign. Values/designs not listed in keep_values (too few crops or < ~60 independent photo groups) are DROPPED at the fine level only; they stay in the coarse speed_limit class."
+  ],
+  "classes": {
+    "ahead_only": [
+      "^regulatory--go-straight--g\\d+$"
+    ],
+    "curve": [
+      "^warning--curve-(left|right)--g\\d+$",
+      "^warning--double-curve-first-(left|right)--g\\d+$",
+      "^warning--turn-(left|right)--g\\d+$"
+    ],
+    "goods_vehicles": [
+      "^regulatory--weight-limit--g\\d+$"
+    ],
+    "keep_left": [
+      "^(regulatory|complementary)--keep-left--g\\d+$"
+    ],
+    "keep_right": [
+      "^(regulatory|complementary)--keep-right--g\\d+$"
+    ],
+    "no_entry": [
+      "^regulatory--no-entry--g\\d+$"
+    ],
+    "no_left_turn": [
+      "^regulatory--no-left-turn--g\\d+$"
+    ],
+    "no_right_turn": [
+      "^regulatory--no-right-turn--g\\d+$"
+    ],
+    "no_overtaking": [
+      "^regulatory--no-overtaking--g\\d+$"
+    ],
+    "no_parking": [
+      "^(regulatory|information)--no-parking--g\\d+$"
+    ],
+    "no_stopping": [
+      "^regulatory--no-stopping--g\\d+$"
+    ],
+    "no_u_turn": [
+      "^regulatory--no-u-turn--g\\d+$"
+    ],
+    "parking": [
+      "^information--parking--g\\d+$"
+    ],
+    "priority_road": [
+      "^regulatory--priority-road--g\\d+$"
+    ],
+    "roundabout": [
+      "^(regulatory|warning)--roundabout--g\\d+$"
+    ],
+    "speed_limit": [
+      "^regulatory--maximum-speed-limit-(led-)?\\d+--g[123]$"
+    ],
+    "stop": [
+      "^regulatory--stop--g\\d+$"
+    ],
+    "turn_left": [
+      "^regulatory--turn-left--g\\d+$"
+    ],
+    "turn_right": [
+      "^regulatory--turn-right--g\\d+$"
+    ],
+    "warning": [
+      "^warning--traffic-signals--g\\d+$",
+      "^warning--road-narrows--g\\d+$"
+    ],
+    "yield": [
+      "^regulatory--yield--g\\d+$"
+    ],
+    "directional": [
+      "^regulatory--go-straight-or-turn-(left|right)--g\\d+$"
+    ],
+    "pedestrian_crossing": [
+      "^(information|warning)--pedestrians-crossing--g\\d+$"
+    ],
+    "railroad_crossing": [
+      "^warning--railroad-crossing(-with-barriers|-without-barriers)?--g\\d+$",
+      "^warning--railroad-intersection--g\\d+$"
+    ],
+    "road_bump": [
+      "^(warning|information)--road-bump--g\\d+$",
+      "^warning--uneven-road--g\\d+$"
+    ],
+    "no_heavy_goods_vehicles": [
+      "^regulatory--no-heavy-goods-vehicles--g\\d+$"
+    ],
+    "chevron_left": [
+      "^complementary--chevron-left--g\\d+$"
+    ],
+    "chevron_right": [
+      "^complementary--chevron-right--g\\d+$"
+    ],
+    "children": [
+      "^warning--children--g\\d+$",
+      "^warning--school-zone--g\\d+$"
+    ],
+    "height_limit": [
+      "^regulatory--height-limit--g\\d+$",
+      "^warning--height-restriction--g\\d+$"
+    ],
+    "roadworks": [
+      "^warning--roadworks--g\\d+$"
+    ],
+    "bicycles_only": [
+      "^regulatory--bicycles-only--g\\d+$",
+      "^regulatory--shared-path-pedestrians-and-bicycles--g\\d+$"
+    ],
+    "slippery_road": [
+      "^warning--slippery-road-surface--g\\d+$"
+    ],
+    "other_danger": [
+      "^warning--other-danger--g\\d+$"
+    ],
+    "one_way_left": [
+      "^regulatory--one-way-left--g\\d+$"
+    ],
+    "one_way_right": [
+      "^regulatory--one-way-right--g\\d+$"
+    ],
+    "side_road_left": [
+      "^warning--junction-with-a-side-road-perpendicular-left--g\\d+$"
+    ],
+    "side_road_right": [
+      "^warning--junction-with-a-side-road-perpendicular-right--g\\d+$"
+    ],
+    "advisory_speed": [
+      "^complementary--maximum-speed-limit-\\d+--g\\d+$"
+    ],
+    "end_of_speed_limit": [
+      "^regulatory--end-of-speed-limit-zone--g\\d+$",
+      "^regulatory--end-of-maximum-speed-limit-\\d+--g\\d+$"
+    ]
+  },
+  "fine": {
+    "speed_limit": [
+      {
+        "value_regex": "^regulatory--maximum-speed-limit-(?:led-)?(\\d+)--g1$",
+        "name": "speed_limit_round_{v}",
+        "keep_values": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90,
+          100
+        ],
+        "_doc": "g1 = round red-ring sign (Vienna convention; km/h almost everywhere, mph in the UK). LED variable signs are round too."
+      },
+      {
+        "value_regex": "^regulatory--maximum-speed-limit-(\\d+)--g[23]$",
+        "name": "speed_limit_rect_{v}",
+        "keep_values": [
+          25,
+          30,
+          35,
+          40,
+          45,
+          55
+        ],
+        "_doc": "g2/g3 = rectangular white 'SPEED LIMIT' / 'MAXIMUM' sign (US mph, Canada km/h)."
+      }
+    ]
+  }
+}

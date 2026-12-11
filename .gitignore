@@ -1,0 +1,16 @@
+.obsolete/
+.idea/
+.venv/
+__pycache__/
+*.pyc
+Datasets/*
+!Datasets/*.py
+!Datasets/mapillary_classes.json
+results/
+base_models*/
+*.pth
+*.pt
+*.ps1
+move_data.py
+move_data_log.json
+folder_size.py
